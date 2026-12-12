@@ -49,7 +49,7 @@ function sheetHttps(value) {
     return url;
 }
 
-async function linkedClientRows(value) {
+async function linkedWorkbookRows(value) {
     let url = sheetHttps(value);
     if (["disk.yandex.ru","disk.yandex.com","disk.360.yandex.ru","yadi.sk"].includes(url.hostname)) {
         const api = new URL("https://cloud-api.yandex.net/v1/disk/public/resources/download");
@@ -59,17 +59,7 @@ async function linkedClientRows(value) {
         url = sheetHttps(info.href);
     }
     const bytes = await downloadSheetBytes(url);
-    const rows = await parseXlsxRows(bytes.buffer);
-    const header = rows.slice(0,20).findIndex(row => {
-        const cols = row.map(norm);
-        return cols.some(x => ["имя","клиент","фио","название","name","customer"].includes(x))
-            && cols.some(x => ["район","district","адрес","address","телефон","phone","idклиента","clientid"].includes(x))
-            && !cols.some(x => ["дата","date"].includes(x));
-    });
-    if (header < 0 || !rows.slice(header+1).some(r => r.some(v => String(v).trim()))) {
-        throw new Error("Нужен лист клиентов с заголовками и хотя бы одной записью.");
-    }
-    return rows.slice(header);
+    return parseXlsxRows(bytes.buffer);
 }
 
 $("linkImportForm").addEventListener("submit", async event => {
@@ -79,8 +69,8 @@ $("linkImportForm").addEventListener("submit", async event => {
     button.disabled = true;
     status.textContent = "Загружаем таблицу…";
     try {
-        const rows = await linkedClientRows($("importUrl").value.trim());
-        importCSV(rowsToCsv(rows));
+        const rows = await linkedWorkbookRows($("importUrl").value.trim());
+        importWorkbook(rows,true);
         status.textContent = $("toast").textContent;
     } catch (error) {
         status.textContent = error instanceof TypeError || error.name === "AbortError"

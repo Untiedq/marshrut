@@ -1,7 +1,8 @@
 const scope = self.registration.scope;
 const cachePrefix = "marshrut:" + scope + ":";
-const cacheName = cachePrefix + "personal-1.4.21";
+const cacheName = cachePrefix + "personal-1.4.22";
 const assets = [
+    "./languages.js", "./sheet-scan.js", "./contacts.js", "./ocr-data.js", "./ocr-license.txt",
     "./", "./index.html", "./app.js", "./release.js", "./link-import.js", "./favicon-32.png", "./theme.css", "./seed-data.js",
     "./client-import-template.xlsx", "./manifest.webmanifest",
     "./icon.svg", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"

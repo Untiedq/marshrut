@@ -98,7 +98,12 @@ body{zoom:var(--ui-scale,1)}.voice-btn{border:1px solid #dfe4ea;background:#fff;
 <section>
   <div class="hero"><div><div class="subtitle">Выберите район и отметьте клиентов в маршруте.</div></div><div class="hero-right"><div class="datebox">СЕЙЧАС<div class="date-display" id="clockDate"></div><input id="dateInput" type="date" hidden></div></div></div>
   <nav class="tabs" id="tabs"></nav>
-  <div class="toolbar"><label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="search" type="search" placeholder="Найти клиента или адрес"></label><button class="voice-btn" id="voiceBtn" type="button" title="Голосовой поиск" aria-label="Голосовой поиск"><svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6"/></svg></button></div><div class="toolbar home-actions"><button class="btn btn-lime" id="addBtn" type="button">＋ Клиент</button><button class="btn btn-soft" id="addDistrictHomeBtn" type="button">＋ Район</button><button class="btn btn-soft" id="saturdayBtn" type="button" aria-pressed="false">Работает в субботу</button></div>
+  <div class="toolbar"><label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="search" type="search" placeholder="Найти клиента или адрес"></label><button class="voice-btn" id="voiceBtn" type="button" title="Голосовой поиск" aria-label="Голосовой поиск"><svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6"/></svg></button></div><div class="toolbar home-actions"><button class="btn btn-lime" id="addBtn" type="button">＋ Клиент</button><button class="btn btn-soft" id="addDistrictHomeBtn" type="button">＋ Район</button><button class="btn btn-soft" id="saturdayBtn" type="button" aria-pressed="false">Работает в выходной</button></div>
+  <div class="sheet-tools">
+    <button class="btn btn-soft" type="button" id="sheetScan">Сканировать лист</button>
+    <input id="sheetFiles" type="file" accept="image/*" multiple hidden>
+    <button class="btn btn-soft" type="button" id="workOpen">Рабочие контакты</button>
+  </div>
   <div class="count" id="clientCount"></div><div class="list" id="clients"></div>
 </section>
 <aside class="panel">
@@ -114,6 +119,51 @@ body{zoom:var(--ui-scale,1)}.voice-btn{border:1px solid #dfe4ea;background:#fff;
 <main id="shiftPage" class="page standalone-page" hidden><div class="hero"><div><h1>График смен</h1><div class="subtitle">Нажмите на дату, чтобы назначить смену.</div></div></div><div class="calendar-head"><button class="mini-btn" id="calendarPrev" type="button">‹</button><h2 id="calendarMonth"></h2><button class="mini-btn" id="calendarNext" type="button">›</button></div><div class="calendar-grid" id="calendarGrid"></div><div class="calendar-controls"><strong id="calendarSelected"></strong><label class="field">Смена<select id="calendarShiftValue"></select></label></div><div class="calendar-stats" id="calendarStats"></div></main>
 <main id="barcodePage" class="page standalone-page" hidden><div class="hero"><div><h1>Штрихкоды</h1><div class="subtitle">Избранное, сохранённые коды и быстрое сканирование. Удерживайте ⠿, чтобы переставить плитки.</div></div></div><div class="toolbar"><button class="btn btn-soft" type="button" id="scanBarcodeBtn">▦ Сканировать камерой</button><button class="btn btn-soft" type="button" id="barcodePhotoBtn">▧ С фото</button><input id="barcodePhotoInput" type="file" accept="image/*" hidden><button class="btn btn-lime" type="button" id="addBarcodeBtn">＋ Добавить вручную</button></div><div id="barcodeList" class="barcode-list"></div></main>
 
+<dialog id="languageDialog" aria-labelledby="languageHeading">
+  <form class="modal" id="languageForm">
+    <h2 id="languageHeading">Язык / Language</h2>
+    <label class="field"><select id="firstLanguage" aria-label="Язык / Language"></select></label>
+    <button type="submit" class="btn btn-lime" id="languageApply">Продолжить</button>
+  </form>
+</dialog>
+<dialog id="sheetDialog" aria-labelledby="sheetTitle">
+  <div class="modal">
+    <div class="modalhead"><h2 id="sheetTitle">Маршрутный лист</h2><button class="close" data-close="sheetDialog" aria-label="Закрыть">×</button></div>
+    <div class="help"><span>Обработка фото</span> <b role="status" id="sheetProgress"></b></div>
+    <div id="sheetReview" hidden>
+      <p id="sheetWarning" hidden>Часть фото не обработана</p>
+      <h3><span>Найдено</span> <span id="sheetCount"></span></h3>
+      <p class="help">Сверьте с листом адреса и количество точек. Отметьте пропущенные вручную.</p>
+      <div id="sheetChoices"></div>
+      <label class="field">Добавить вручную<select id="sheetClient"></select></label>
+      <button class="mini-btn" id="sheetAdd">Добавить</button>
+      <label class="toggle-row"><input type="checkbox" checked id="sheetSort"> Упорядочить по координатам</label>
+      <p class="help">Новые точки добавятся по районам. Расчёт по прямой от базы или последней точки. Адреса без координат в конце.</p>
+      <button class="btn btn-lime" id="sheetApply">Добавить в маршрут</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="workDialog" aria-labelledby="workTitle">
+  <div class="modal">
+    <div class="modalhead"><h2 id="workTitle">Рабочие контакты</h2><button class="close" data-close="workDialog" aria-label="Закрыть">×</button></div>
+    <label class="field">Поиск<input type="search" id="workSearch"></label>
+    <button class="btn btn-lime" id="workAdd">Добавить контакт</button>
+    <div class="help" id="workEmpty">Нет контактов</div>
+    <div id="workList"></div>
+  </div>
+</dialog>
+<dialog id="workEditor" aria-labelledby="workEditTitle">
+  <form class="modal" id="workForm">
+    <div class="modalhead"><h2 id="workEditTitle">Контакт</h2><button class="close" type="button" data-close="workEditor" aria-label="Закрыть">×</button></div>
+    <label class="field">Имя<input required pattern=".*\S.*" maxlength="100" id="workName"></label>
+    <label class="field">Должность<input required pattern=".*\S.*" maxlength="100" id="workRole"></label>
+    <label class="field">Телефон<input required pattern=".*[0-9].*" type="tel" maxlength="40" id="workPhone"></label>
+    <div class="modalactions">
+      <button class="btn danger" id="workDelete" type="button">Удалить</button>
+      <button class="btn btn-lime" type="submit">Сохранить</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="clientDialog"><form class="modal" id="clientForm">
   <div class="modalhead"><div><h2 id="dialogTitle">Новый клиент</h2><div class="muted">Адрес можно уточнить позже.</div></div><button class="close" type="button" data-close="clientDialog">×</button></div>
   <input id="id" type="hidden">
@@ -122,7 +172,7 @@ body{zoom:var(--ui-scale,1)}.voice-btn{border:1px solid #dfe4ea;background:#fff;
     <div class="field full"><label for="addressLabel">Название адреса</label><input id="addressLabel" maxlength="60" placeholder="Офис, сервис, склад"></div>
     <div class="field full"><label for="address">Основной адрес</label><input id="address" maxlength="220" placeholder="Улица, дом, корпус"></div>
     <div class="field full"><label for="phone">Телефон</label><input id="phone" inputmode="tel" maxlength="40" placeholder="Телефон клиента"></div>
-    <div class="field full client-flags"><label class="flag-choice"><input id="worksSaturday" type="checkbox"> Работает в субботу</label><label class="flag-choice"><input id="callBefore" type="checkbox"> Звонить перед выездом</label></div>
+    <div class="field full client-flags"><label class="flag-choice"><input id="worksSaturday" type="checkbox"> Работает в выходной</label><label class="flag-choice"><input id="callBefore" type="checkbox"> Звонить перед выездом</label></div>
     <div class="field full"><div class="address-editor-head"><b>Дополнительные адреса</b><button type="button" class="mini-btn" id="addAddressBtn">＋ Добавить адрес</button></div><div id="extraAddresses"></div></div>
     <div class="field full"><label for="note">Подъезд и комментарий</label><textarea id="note" maxlength="400" placeholder="Подъезд, этаж, домофон"></textarea></div>
     <div class="field full"><label for="lat">Координаты DD (широта, долгота)</label><input id="lat" inputmode="decimal" placeholder="55.000000, 40.000000"></div>
@@ -140,15 +190,17 @@ body{zoom:var(--ui-scale,1)}.voice-btn{border:1px solid #dfe4ea;background:#fff;
 <dialog id="baseConfirmDialog"><div class="modal"><div class="modalhead"><div><h2>Маршрут завершён</h2><div class="muted">Все точки маршрута обработаны.</div></div></div><p>Построить маршрут на базу?</p><div class="modalactions"><button type="button" class="btn btn-soft" data-close="baseConfirmDialog">Завершить без возвращения</button><button type="button" class="btn btn-lime" id="goBaseBtn">Да, на базу</button></div></div></dialog>
 <main id="settingsPage" class="page standalone-page settings-modal" hidden>
   <div class="modalhead"><div><h2>Настройки приложения</h2><div class="muted">Районы, смены, напоминания и данные.</div></div></div>
-  <details open><summary>Интерфейс</summary><div class="settings-grid"><label class="field">Масштаб интерфейса<select id="uiScale"><option value="0.85">85%</option><option value="0.9">90%</option><option value="1">100%</option><option value="1.1">110%</option><option value="1.2">120%</option><option value="1.3">130%</option></select></label><label class="field">Тема оформления<select id="themeMode"><option value="system">Как в системе</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></label><label class="field">Навигация по умолчанию<select id="navigationApp"><option value="ask">Спрашивать при запуске</option><option value="maps">Яндекс Карты</option><option value="navigator">Яндекс Навигатор</option></select></label><label class="toggle-row"><input id="portraitLock" type="checkbox"> Фиксировать книжную ориентацию</label></div></details>
+  <details open><summary>Интерфейс</summary><div class="settings-grid">
+    <label class="field">Язык<select id="uiLanguage"></select></label><label class="field">Масштаб интерфейса<select id="uiScale"><option value="0.85">85%</option><option value="0.9">90%</option><option value="1">100%</option><option value="1.1">110%</option><option value="1.2">120%</option><option value="1.3">130%</option></select></label><label class="field">Тема оформления<select id="themeMode"><option value="system">Как в системе</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></label><label class="field">Навигация по умолчанию<select id="navigationApp"><option value="ask">Спрашивать при запуске</option><option value="maps">Яндекс Карты</option><option value="navigator">Яндекс Навигатор</option></select></label><label class="toggle-row"><input id="portraitLock" type="checkbox"> Фиксировать книжную ориентацию</label></div></details>
   <details id="clientArchive"><summary>Архив клиентов</summary>
     <div id="archiveList"></div>
   </details>
   <details><summary>Районы и база</summary><div class="district-add"><input id="newDistrict" maxlength="50" placeholder="Название нового района"><button class="btn btn-soft" id="addDistrictBtn" type="button">Добавить район</button></div><div class="district-editor" id="districtEditor"></div><div class="base-settings"><h3>Точка возврата — «База»</h3><div class="field"><label for="baseAddress">Адрес базы</label><input id="baseAddress" required maxlength="220"></div><div class="field"><label for="baseLat">Координаты DD (широта, долгота)</label><input id="baseLat" inputmode="decimal" placeholder="55.000000, 40.000000"></div></div><div class="modalactions"><button type="button" class="btn btn-lime" id="saveAreasBtn">Сохранить районы и базу</button></div></details>
+  <button type="button" id="workSettings" class="btn btn-soft">Рабочие контакты</button>
   <details><summary>Напоминание о завтрашнем маршруте</summary><label class="toggle-row"><input id="reminderEnabled" type="checkbox"> Напоминать каждый день</label><label class="field">Время уведомления<input id="reminderTime" type="time" value="19:00"></label><div class="help" id="reminderStatus">В Android уведомление запланируется на устройстве.</div></details>
   <details><summary>Импорт и экспорт</summary><div class="settings-actions"><button class="btn btn-soft" id="importBtn" type="button">Импорт XLSX</button><button class="btn btn-soft" id="templateBtn" type="button">Шаблон для импорта XLSX</button><button class="btn btn-soft" id="exportClientsBtn" type="button">Экспорт клиентов XLSX</button><button class="btn btn-soft" id="exportRoutesBtn" type="button">Экспорт маршрутов XLSX</button><button class="btn btn-soft" id="backupBtn" type="button">Полная копия XLSX</button><input id="fileInput" type="file" accept=".xlsx" hidden></div>
     <form id="linkImportForm" class="link-import">
-      <label class="field">Ссылка на таблицу клиентов XLSX<input id="importUrl" type="url" required placeholder="https://" autocomplete="off"></label>
+      <label class="field">Ссылка на клиентов или полную копию XLSX<input id="importUrl" type="url" required placeholder="https://" autocomplete="off"></label>
       <button id="importUrlBtn" type="submit" class="btn btn-soft">Импортировать по ссылке</button>
       <p class="help">Подойдёт ссылка общего доступа Яндекс Диска или прямая HTTPS-ссылка на XLSX.</p>
       <p id="linkImportStatus" role="status" aria-live="polite"></p>
@@ -181,6 +233,9 @@ body{zoom:var(--ui-scale,1)}.voice-btn{border:1px solid #dfe4ea;background:#fff;
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="./seed-data.js"></script>
 <script src="./release.js"></script>
+<script src="./languages.js"></script>
 <script src="./app.js"></script>
+<script src="./contacts.js"></script>
+<script src="./sheet-scan.js"></script>
 <script src="./link-import.js"></script>
 </body></html>
