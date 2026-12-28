@@ -21,7 +21,7 @@ if ($("openWebVersion") && window.ROUTE_RELEASE.webUrl) {
 }
 const uid=p=>String(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function defaultDistrictCode(name){return (window.ROUTE_CODES || {})[name] || ""}
-function empty(){return{districts:districts0.slice(),districtCodes:districts0.map(defaultDistrictCode),contacts:[],clients:seed.map(c=>addSeedClient(c,c.district)),plans:{},activeStops:{},base:{...DEFAULT_BASE},activeDistrict:0,shifts:{},settings:{uiScale:1,themeMode:"system",portraitLock:false,reminderEnabled:false,reminderTime:"19:00",navigationApp:"ask"},barcodes:(window.ROUTE_BARCODES || []).map(b=>({...b})),directoryLayoutVersion:1,seedVersion:window.ROUTE_SEED_VERSION || 0,...(window.ROUTE_DIRECTORY_FLAGS || {})}}
+function empty(){return{districts:districts0.slice(),districtCodes:districts0.map(defaultDistrictCode),contacts:(window.ROUTE_CONTACTS||[]).map(x=>({...x})),clients:seed.map(c=>addSeedClient(c,c.district)),plans:{},activeStops:{},base:{...DEFAULT_BASE},activeDistrict:0,shifts:{...(window.ROUTE_30?.shifts||{})},settings:{uiScale:1,themeMode:"system",portraitLock:false,reminderEnabled:false,reminderTime:"19:00",navigationApp:"ask"},barcodes:(window.ROUTE_BARCODES || []).map(b=>({...b})),directoryLayoutVersion:1,seedVersion:window.ROUTE_SEED_VERSION || 0,...(window.ROUTE_DIRECTORY_FLAGS || {})}}
 function normalizeState(s,restore=false){if(!s||!Array.isArray(s.clients)||!Array.isArray(s.districts))return empty();// Versions of the public site shipped eight empty, numbered placeholder districts.
 if(!window.ROUTE_STORAGE && !s.directoryLayoutVersion && s.districts.length===8 && s.districts.every((name,i)=>name==="Район "+(i+1)) &&
    s.clients.length===0 && !(s.districtCodes||[]).some(Boolean) &&
@@ -30,7 +30,7 @@ if(!window.ROUTE_STORAGE && !s.directoryLayoutVersion && s.districts.length===8 
 }
 s.contacts = Array.isArray(s.contacts) ? s.contacts.filter(c => c && ["name","role","phone"].every(k => typeof c[k]==="string")) : [];
 s.directoryLayoutVersion=1;
-s.districts=s.districts.filter(x=>String(x||"").trim()).map(x=>String(x).trim());s.districtCodes=Array.isArray(s.districtCodes)?s.districtCodes:[];s.districtCodes=s.districts.map((d,i)=>String(s.districtCodes[i]??defaultDistrictCode(d)).toUpperCase().slice(0,8));s.plans=s.plans&&typeof s.plans==="object"?s.plans:{};s.activeStops=s.activeStops&&typeof s.activeStops==="object"?s.activeStops:{};s.base={...DEFAULT_BASE,...(s.base&&typeof s.base==="object"?s.base:{})};s.shifts=s.shifts&&typeof s.shifts==="object"?s.shifts:{};s.settings={uiScale:1,themeMode:"system",portraitLock:false,reminderEnabled:false,reminderTime:"19:00",navigationApp:"ask",...(s.settings&&typeof s.settings==="object"?s.settings:{})};s.barcodes=Array.isArray(s.barcodes)?s.barcodes:[];s.activeDistrict=Math.max(0,Math.min(Number(s.activeDistrict)||0,s.districts.length-1));for(const c of s.clients){c.phone=String(c.phone||"");c.inactive=!!c.inactive;c.worksSaturday=!!c.worksSaturday;c.callBefore=!!c.callBefore;if(!Array.isArray(c.addresses)||!c.addresses.length)c.addresses=[{id:uid("a"),label:"Основной",address:c.address||"",lat:c.lat||"",lon:c.lon||""}];c.addresses=c.addresses.map(a=>({id:a.id||uid("a"),label:String(a.label||"Адрес"),address:String(a.address||""),lat:String(a.lat||""),lon:String(a.lon||"")}));if(!c.addresses.some(a=>a.id===c.defaultAddressId))c.defaultAddressId=c.addresses[0].id;const a=c.addresses.find(x=>x.id===c.defaultAddressId),seeded=seed.find(x=>x.id===c.id);if(!restore&&seeded&&a.address.trim()===String(seeded.address||"").trim()&&seeded.lat&&seeded.lon&&!a.lat&&!a.lon&&String(c.name||"").trim()===String(seeded.name||"").trim()){a.lat=seeded.lat;a.lon=seeded.lon}c.address=a.address;c.lat=a.lat;c.lon=a.lon;c.district=c.archivedFrom?-1:Math.max(0,Math.min(Number(c.district)||0,s.districts.length-1))}const extra=window.ROUTE_EXTRA_ADDRESS;
+s.districts=s.districts.filter(x=>String(x||"").trim()).map(x=>String(x).trim());s.districtCodes=Array.isArray(s.districtCodes)?s.districtCodes:[];s.districtCodes=s.districts.map((d,i)=>String(s.districtCodes[i]??defaultDistrictCode(d)).toUpperCase().slice(0,8));s.plans=s.plans&&typeof s.plans==="object"?s.plans:{};s.activeStops=s.activeStops&&typeof s.activeStops==="object"?s.activeStops:{};s.base={...DEFAULT_BASE,...(s.base&&typeof s.base==="object"?s.base:{})};s.shifts=s.shifts&&typeof s.shifts==="object"?s.shifts:{};s.settings={uiScale:1,themeMode:"system",portraitLock:false,reminderEnabled:false,reminderTime:"19:00",navigationApp:"ask",...(s.settings&&typeof s.settings==="object"?s.settings:{})};s.barcodes=Array.isArray(s.barcodes)?s.barcodes:[];s.activeDistrict=Math.max(0,Math.min(Number(s.activeDistrict)||0,s.districts.length-1));for(const c of s.clients){c.phone=String(c.phone||"");c.inactive=!!c.inactive;c.worksSaturday=!!c.worksSaturday;c.callBefore=!!c.callBefore;if(!Array.isArray(c.addresses)||!c.addresses.length)c.addresses=[{id:uid("a"),label:"Основной",address:c.address||"",lat:c.lat||"",lon:c.lon||""}];c.addresses=c.addresses.map(a=>({receiving:Array.isArray(a.receiving)?a.receiving.slice(0,5):[],id:a.id||uid("a"),label:String(a.label||"Адрес"),address:String(a.address||""),lat:String(a.lat||""),lon:String(a.lon||"")}));if(!c.addresses.some(a=>a.id===c.defaultAddressId))c.defaultAddressId=c.addresses[0].id;const a=c.addresses.find(x=>x.id===c.defaultAddressId),seeded=seed.find(x=>x.id===c.id);if(!restore&&seeded&&a.address.trim()===String(seeded.address||"").trim()&&seeded.lat&&seeded.lon&&!a.lat&&!a.lon&&String(c.name||"").trim()===String(seeded.name||"").trim()){a.lat=seeded.lat;a.lon=seeded.lon}c.address=a.address;c.lat=a.lat;c.lon=a.lon;c.district=c.archivedFrom?-1:Math.max(0,Math.min(Number(c.district)||0,s.districts.length-1))}const extra=window.ROUTE_EXTRA_ADDRESS;
 if(!restore && extra && !s[extra.versionFlag]){
     const c=s.clients.find(c=>c.id===extra.clientId || c.name===extra.name);
     if(c && !c.addresses.some(a=>a.id===extra.address.id || (Number(a.lat)===Number(extra.address.lat) && Number(a.lon)===Number(extra.address.lon)))) c.addresses.push({...extra.address});
@@ -58,47 +58,7 @@ function addSeedClient(source,districtIndex){
     return {...fields,district:districtIndex,addresses,defaultAddressId:address.id,worksSaturday:!!source.worksSaturday,callBefore:!!source.callBefore};
 }
 
-function applyDirectoryUpdate(s){
-    if (!window.ROUTE_UPDATE || s.seedVersion>=window.ROUTE_SEED_VERSION) return;
-    if ((s.seedVersion||0)<4) mergeDirectory(s,window.ROUTE_UPDATE);
-    if (window.ROUTE_PATCH_5) mergeDirectory(s,window.ROUTE_PATCH_5);
-    for(const code of window.ROUTE_BARCODES||[]){
-        if (!s.barcodes.some(b=>b.value===code.value)) s.barcodes.push({...code});
-    }
-    s.seedVersion=window.ROUTE_SEED_VERSION;
-}
-function mergeDirectory(s,update){
-    const byId=new Map(s.clients.map(c=>[c.id,c]));
-    for(const source of seed){
-        const c=byId.get(source.id), district=s.districts.indexOf(districts0[source.district]);
-        if(!c){
-            if(district>=0 && update.added.includes(source.id) && !s.clients.some(x=>x.district===district && x.name===source.name && x.phone===source.phone))s.clients.push(addSeedClient(source,district));
-            continue;
-        }
-        if(c.archivedFrom)continue;
-        const old=update.before[c.id]||{};
-        const a=c.addresses.find(x=>x.address===(old.address??source.address))||addressFor(c,c.defaultAddressId);
-        for(const key of ["name","phone","note","worksSaturday","callBefore","inactive"]){
-            if(key in old && c[key]===old[key])c[key]=source[key];
-        }
-        if("district" in old && district>=0 && s.districts[c.district]===districts0[old.district])c.district=district;
-        if(a.address===(old.address??source.address)){
-            a.address=source.address;
-            if(a.lat===(old.lat??source.lat) && a.lon===(old.lon??source.lon)){a.lat=source.lat;a.lon=source.lon;}
-            if(source.mainLabel && a.label==="Основной")a.label=source.mainLabel;
-        }
-        for(const extra of source.otherAddresses||[]){
-            if(!c.addresses.some(x=>x.id===extra.id || x.address===extra.address))c.addresses.push({...extra});
-        }
-        const preferred=addressFor(c,c.defaultAddressId);
-        c.address=preferred.address;c.lat=preferred.lat;c.lon=preferred.lon;
-    }
-    for(const [id,district] of Object.entries(update.retired)){
-        const c=byId.get(id);
-        if(c && !c.archivedFrom){c.archivedFrom=s.districts[c.district]||district;c.district=-1;}
-    }
-}
-
+function applyDirectoryUpdate(){}
 function clientStatus(c){return c.archivedFrom?"Архив":c.inactive?"Закрыт":"Активен";}
 
 function addressFor(c,id){if(!c)return{label:"",address:"",lat:"",lon:""};return c.addresses.find(a=>a.id===id)||c.addresses.find(a=>a.id===c.defaultAddressId)||c.addresses[0]||{label:"",address:c.address||"",lat:c.lat||"",lon:c.lon||""}}
@@ -135,16 +95,142 @@ $("reviewMissed").addEventListener("click",()=>{
     document.querySelector(".stop.skipped .stopnum")?.focus();
 });
 $("continueBase").addEventListener("click",()=>{ $("missedDialog").close(); confirmBase(); });
-function stopKey(x){return routeKey(x)}function resolvedStop(x){return !!(x.done||x.skipped)}function pendingStops(){return plan().filter(x=>!resolvedStop(x)&&client(x.id))}function getActiveStop(pl=plan()){const value=state.activeStops[pkey()]||"";return pl.find(x=>!resolvedStop(x)&&(stopKey(x)===value||x.id+"::"+x.addressId===value))||pl.find(x=>x.id===value&&!resolvedStop(x))||null}function nextPendingAfter(pl,current){const i=pl.indexOf(current);return pl.slice(i+1).find(x=>!resolvedStop(x)&&client(x.id))||pl.find(x=>!resolvedStop(x)&&client(x.id))||null}function renderPlan(){const pl=plan().filter(x=>client(x.id)),done=pl.filter(x=>x.done).length,skipped=pl.filter(x=>x.skipped).length,resolved=done+skipped;let active=getActiveStop(pl);if(active&&state.activeStops[pkey()]!==stopKey(active))state.activeStops[pkey()]=stopKey(active);const activeId=active?stopKey(active):"";$("routeCount").textContent=pl.length;$("doneCount").textContent=document.documentElement.lang==="ru"?done+" выполнено · "+skipped+" пропущено":"✓ "+done+" · × "+skipped;$("totalCount").textContent=document.documentElement.lang==="ru"?pl.length+(pl.length===1?" точка":pl.length>1&&pl.length<5?" точки":" точек"):tr("Маршрут")+" · "+pl.length;$("fill").style.width=(pl.length?Math.round(resolved/pl.length*100):0)+"%";$("routeTitle").textContent=$("dateInput").value===today?"На сегодня":"На "+new Date($("dateInput").value+"T12:00:00").toLocaleDateString(document.documentElement.lang,{day:"numeric",month:"short"});$("routeList").innerHTML=pl.length?pl.map((x,i)=>{const c=client(x.id),a=addressFor(c,x.addressId),idx=plan().indexOf(x),cls=x.skipped?"skipped":x.done?"done":"";return '<div class="stop '+cls+(stopKey(x)===activeId&&!resolvedStop(x)?" current":"")+'" data-stop-index="'+idx+'"><button class="stopnum" data-done="'+idx+'">'+(x.skipped?"×":x.done?"✓":i+1)+'</button><div><div class="stopname">'+esc(c.name)+" · "+esc(a.label)+'</div><div class="stopaddr">'+esc(a.address||"Адрес не указан")+'</div></div><div class="reorder"><button class="drag-handle" type="button" aria-label="Перетащить точку">⠿</button><button data-move="-1" data-index="'+idx+'" aria-label="Выше">↑</button><button data-move="1" data-index="'+idx+'" aria-label="Ниже">↓</button></div></div>'}).join(""):'<div class="routeempty">Отметьте клиентов слева.<br>Очередь сохраняется для выбранной даты.</div>';const pending=pendingStops().slice(0,19),ready=pending.length&&pending.every(x=>coords(client(x.id),x.addressId));$("openRoute").textContent=pending.length||!pl.length?"Начать маршрут":"Маршрут завершён";$("openRoute").href="#";$("webRoute").href=ready?routeURL(pending,true):"https://yandex.ru/maps/";$("nextStop").textContent="Доставлено — к следующей";$("nextStop").disabled=!active||resolvedStop(active);$("skipStop").disabled=!active||resolvedStop(active);$("baseRoute").hidden=!(pl.length&&resolved===pl.length)}
+function stopKey(x){return routeKey(x)}function resolvedStop(x){return !!(x.done||x.skipped)}function pendingStops(){return plan().filter(x=>!resolvedStop(x)&&client(x.id))}function getActiveStop(pl=plan()){const value=state.activeStops[pkey()]||"";return pl.find(x=>!resolvedStop(x)&&(stopKey(x)===value||x.id+"::"+x.addressId===value))||pl.find(x=>x.id===value&&!resolvedStop(x))||null}function nextPendingAfter(pl,current){const i=pl.indexOf(current);return pl.slice(i+1).find(x=>!resolvedStop(x)&&client(x.id))||pl.find(x=>!resolvedStop(x)&&client(x.id))||null}function suggestOrder(){
+ const pending=pendingStops();
+ if(!pending.length)return toast("Добавьте точки в маршрут");
+ const point=x=>coords(client(x.id),x.addressId)?.split(",").map(Number);
+ const last=plan().filter(x=>x.done).at(-1);
+ const origin=last?point(last):[Number(state.base.lat),Number(state.base.lon)];
+ if(!origin||!origin.every(Number.isFinite)||(!last&&(!state.base.lat||!state.base.lon))||pending.some(x=>!point(x)))return toast("Проверьте координаты базы и точек");
+ const clock=n=>String(Math.floor(n/60)%24).padStart(2,"0")+":"+String(n%60).padStart(2,"0")+(n>=1440?" +"+Math.floor(n/1440)+" дн.":"");
+ const now=new Date();
+ const departure=prompt("Время выезда "+(last?"от последней выполненной точки":"с базы")+" (ЧЧ:ММ)",clock(now.getHours()*60+now.getMinutes()));
+ if(departure===null)return;
+ if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(departure))return toast("Введите время в формате ЧЧ:ММ");
+ const min=t=>Number(t.slice(0,2))*60+Number(t.slice(3));
+ const jobs=pending.map(x=>{
+  const c=client(x.id),a=addressFor(c,x.addressId);
+  const [from,to,lunch,end,duration]=a.receiving||[];
+  return {x,pos:point(x),name:c.name+" · "+a.label,from:from?min(from):0,to:to?min(to):Infinity,lunch:lunch?min(lunch):Infinity,end:end?min(end):0,duration:duration?Number(duration):10};
+ });
+ function run(order,details=false){
+  let pos=origin,time=min(departure),late=0,miss=0,drive=0,rows=[];
+  for(const a of order){
+   const km=111.2*Math.hypot(pos[0]-a.pos[0],(pos[1]-a.pos[1])*Math.cos((pos[0]+a.pos[0])*Math.PI/360));
+   const travel=Math.ceil(km*1.3*60/30);
+   drive+=travel;
+   const arrival=time+travel;
+   let start=Math.max(arrival,a.from);
+   if(start<a.end&&start+a.duration>a.lunch)start=a.end;
+   time=start+a.duration;
+   pos=a.pos;
+   if(time>a.to){miss++;late+=time-a.to}
+   if(details)rows.push(clock(arrival)+" → "+clock(time)+"  "+a.name+(start>arrival?" · ожидание "+(start-arrival)+" мин":"")+(time>a.to?" · ⚠ опоздание "+(time-a.to)+" мин":""));
+  }
+  return {miss,late,time,drive,rows};
+ }
+ const better=(a,b)=>a.miss!==b.miss?a.miss<b.miss:a.late!==b.late?a.late<b.late:a.time!==b.time?a.time<b.time:a.drive<b.drive;
+ let best=jobs,score=run(jobs);
+ for(const initial of [jobs,[...jobs].sort((a,b)=>a.to-b.to)]){
+  let order=initial,base=run(order);
+  for(let pass=0;pass<8;pass++){
+   let next=order;
+   for(let i=0;i<order.length;i++)for(let k=0;k<order.length;k++){
+    if(i===k)continue;
+    const alt=order.slice();alt.splice(k,0,alt.splice(i,1)[0]);
+    const v=run(alt);
+    if(better(v,base)){base=v;next=alt}
+   }
+   if(order===next)break;
+   order=next;
+  }
+  if(better(base,score)){best=order;score=base}
+ }
+ const summary=v=>"финиш "+clock(v.time)+", в пути "+v.drive+" мин, опозданий "+v.miss+" ("+v.late+" мин)";
+ const d=document.createElement("dialog");
+ d.style.cssText="max-height:85dvh;width:min(94vw,540px);overflow:auto;padding:18px;border:0;border-radius:20px";
+ d.innerHTML='<h3>План доставки</h3><p>Оценка без пробок. По прямой × 1,3 при 30 км/ч. Разгрузка по умолчанию 10 мин.</p><p>Сейчас · '+summary(run(jobs))+'</p><b>'+(best===jobs?"Оставить порядок":"Предложение · "+summary(score))+'</b><p>Прибытие → конец разгрузки</p>'+run(best,true).rows.map((r,i)=>'<p>'+ (i+1)+'. '+esc(r)+'</p>').join("")+'<button class="mini-btn">Закрыть</button> '+(best===jobs?"":'<button class="mini-btn">Применить порядок</button>');
+ document.body.append(d);
+ d.onclose=()=>d.remove();
+ d.querySelector("button").onclick=()=>d.close();
+ if(best!==jobs)d.querySelectorAll("button")[1].onclick=()=>{
+  let idx=0;
+  state.plans[pkey()]=plan().map(x=>pending.includes(x)?best[idx++].x:x);
+  state.activeStops[pkey()]=stopKey(best[0].x);
+  render();d.close();
+ };
+ d.showModal();
+}
+$("suggestOrder").onclick=suggestOrder;
+function renderPlan(){const pl=plan().filter(x=>client(x.id)),done=pl.filter(x=>x.done).length,skipped=pl.filter(x=>x.skipped).length,resolved=done+skipped;let active=getActiveStop(pl);if(active&&state.activeStops[pkey()]!==stopKey(active))state.activeStops[pkey()]=stopKey(active);const activeId=active?stopKey(active):"";$("routeCount").textContent=pl.length;$("doneCount").textContent=document.documentElement.lang==="ru"?done+" выполнено · "+skipped+" пропущено":"✓ "+done+" · × "+skipped;$("totalCount").textContent=document.documentElement.lang==="ru"?pl.length+(pl.length===1?" точка":pl.length>1&&pl.length<5?" точки":" точек"):tr("Маршрут")+" · "+pl.length;$("fill").style.width=(pl.length?Math.round(resolved/pl.length*100):0)+"%";$("routeTitle").textContent=$("dateInput").value===today?"На сегодня":"На "+new Date($("dateInput").value+"T12:00:00").toLocaleDateString(document.documentElement.lang,{day:"numeric",month:"short"});$("routeList").innerHTML=pl.length?pl.map((x,i)=>{const c=client(x.id),a=addressFor(c,x.addressId),idx=plan().indexOf(x),cls=x.skipped?"skipped":x.done?"done":"";return '<div class="stop '+cls+(stopKey(x)===activeId&&!resolvedStop(x)?" current":"")+'" data-stop-index="'+idx+'"><button class="stopnum" data-done="'+idx+'">'+(x.skipped?"×":x.done?"✓":i+1)+'</button><div><div class="stopname">'+esc(c.name)+" · "+esc(a.label)+'</div><div class="stopaddr">'+esc(a.address||"Адрес не указан")+'</div><div class="stopaddr" style="font-weight:600">Приём · '+esc(hoursText(a))+'</div></div><div class="reorder"><button class="drag-handle" type="button" aria-label="Перетащить точку">⠿</button><button data-move="-1" data-index="'+idx+'" aria-label="Выше">↑</button><button data-move="1" data-index="'+idx+'" aria-label="Ниже">↓</button></div></div>'}).join(""):'<div class="routeempty">Отметьте клиентов слева.<br>Очередь сохраняется для выбранной даты.</div>';const pending=pendingStops().slice(0,19),ready=pending.length&&pending.every(x=>coords(client(x.id),x.addressId));$("openRoute").textContent=pending.length||!pl.length?"Начать маршрут":"Маршрут завершён";$("openRoute").href="#";$("webRoute").href=ready?routeURL(pending,true):"https://yandex.ru/maps/";$("nextStop").textContent="Доставлено — к следующей";$("nextStop").disabled=!active||resolvedStop(active);$("skipStop").disabled=!active||resolvedStop(active);$("baseRoute").hidden=!(pl.length&&resolved===pl.length)}
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b){state.activeDistrict=Number(b.dataset.tab);$("search").value="";render()}});$("dateInput").addEventListener("change",render);$("search").addEventListener("input",renderClients);$("clients").addEventListener("click",e=>{const b=e.target.closest("[data-show-map]");if(!b)return;const c=client(b.dataset.showMap);if(c)location.href=mapPointURL(c,false,b.dataset.mapAddress)});
-window.onVoiceSearchResult=text=>{if(text){$("search").value=text;renderClients()}else toast("Не удалось распознать речь.")};$("voiceBtn").addEventListener("click",()=>{if(window.AndroidBridge&&AndroidBridge.startVoiceSearch){AndroidBridge.startVoiceSearch();return}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast("Голосовой поиск недоступен в этом браузере.");return}const rec=new SR();rec.lang="ru-RU";rec.interimResults=false;rec.onstart=()=>$("voiceBtn").classList.add("listening");rec.onend=()=>$("voiceBtn").classList.remove("listening");rec.onerror=()=>toast("Не удалось распознать речь.");rec.onresult=e=>{$("search").value=e.results[0][0].transcript;renderClients()};rec.start()});
+window.onVoiceSearchResult=text=>{if(text){$("search").value=text;renderClients()}else toast("Не удалось распознать речь.")};
+let voiceAudio, browserSpeech, voiceActive=false;
+window.voiceState=active=>{
+    if(active===voiceActive)return;
+    voiceActive=active;
+    $("voiceBtn").classList.toggle("listening",active);
+    $("voiceBtn").setAttribute("aria-pressed",String(active));
+    if(!voiceAudio)return;
+    try{
+        const ctx=voiceAudio, start=ctx.currentTime;
+        const tone=ctx.createOscillator(), gain=ctx.createGain();
+        tone.frequency.setValueAtTime(active?540:900,start);
+        tone.frequency.exponentialRampToValueAtTime(active?900:540,start+0.14);
+        gain.gain.setValueAtTime(0,start);
+        gain.gain.linearRampToValueAtTime(0.18,start+0.012);
+        gain.gain.linearRampToValueAtTime(0,start+0.15);
+        tone.connect(gain);gain.connect(ctx.destination);
+        tone.start(start);tone.stop(start+0.16);
+    }catch(_){}
+};
+$("voiceBtn").addEventListener("click",()=>{
+    try{
+        voiceAudio ||= new (window.AudioContext||window.webkitAudioContext)();
+        voiceAudio.resume().catch(()=>{});
+    }catch(_){}
+    if(window.AndroidBridge?.startVoiceSearch){AndroidBridge.startVoiceSearch();return}
+    if(browserSpeech){browserSpeech.stop();return}
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){toast("Голосовой поиск недоступен в этом браузере.");return}
+    const rec=browserSpeech=new SR();
+    rec.lang="ru-RU";rec.interimResults=false;
+    rec.onstart=()=>window.voiceState(true);
+    rec.onaudioend=()=>window.voiceState(false);
+    rec.onend=()=>{browserSpeech=null;window.voiceState(false)};
+    rec.onerror=()=>{window.voiceState(false);toast("Не удалось распознать речь.")};
+    rec.onresult=e=>window.onVoiceSearchResult(e.results[0][0].transcript);
+    try{rec.start()}catch(_){rec.onend();toast("Не удалось включить микрофон.")}
+});
 $("clients").addEventListener("change",e=>{const b=e.target.closest("[data-select]");if(!b)return;const[id,addressId]=routeParts(b.dataset.select);if(!id||!addressId)return;const key=routeKey({id,addressId}),p=plan();if(b.checked){if(!p.some(x=>routeKey(x)===key))p.push({id,addressId,done:false})}else{state.plans[pkey()]=p.filter(x=>routeKey(x)!==key);if(state.activeStops[pkey()]===key)delete state.activeStops[pkey()]}render()});$("clients").addEventListener("click",e=>{if(e.target.closest("#emptyAdd")){openForm();return}const b=e.target.closest("[data-edit]");if(b)openForm(client(b.dataset.edit))});
 
 $("routeList").addEventListener("click",e=>{const done=e.target.closest("[data-done]");if(done){const item=plan()[Number(done.dataset.done)],wasActive=item&&getActiveStop(plan())===item;if(item){if(item.skipped){item.skipped=false;item.done=false}else item.done=!item.done;if(item.done&&wasActive){const next=nextPendingAfter(plan(),item);if(next)state.activeStops[pkey()]=stopKey(next);else delete state.activeStops[pkey()]}const stops=plan().filter(x=>client(x.id));if(stops.length&&stops.every(resolvedStop)){render();promptBase();return}}render();return}const b=e.target.closest("[data-move]");if(!b)return;const p=plan(),i=Number(b.dataset.index),j=i+Number(b.dataset.move);if(i>=0&&j>=0&&j<p.length){[p[i],p[j]]=[p[j],p[i]];render()}});
-function extraAddressHTML(a={}){return '<div class="extra-address" data-extra-address data-address-id="'+esc(a.id||"")+'"><label class="field">Название<input data-addr-label maxlength="60" value="'+esc(a.label||"")+'" placeholder="Сервис"></label><label class="field">Адрес<input data-addr-value maxlength="220" value="'+esc(a.address||"")+'" placeholder="Улица, дом"></label><label class="field full">Координаты DD (широта, долгота)<input data-addr-coords value="'+esc(a.lat&&a.lon?a.lat+", "+a.lon:a.lat||"")+'" inputmode="decimal" placeholder="55.000000, 40.000000"></label><button class="mini-btn delete-address" type="button" data-remove-extra>Удалить адрес</button></div>'}
-function openForm(c){if(!state.districts.length){$("addDistrictHomeBtn").click();toast("Сначала добавьте район для клиента.");return}$("clientForm").reset();$("id").value=c?c.id:"";$("dialogTitle").textContent=c?"Карточка клиента":"Новый клиент";$("name").value=c?c.name:"";const a=c?addressFor(c,c.defaultAddressId):{label:"Основной",address:"",lat:"",lon:""};$("addressLabel").value=a.label||"Основной";$("address").value=a.address||"";$("phone").value=c?(c.phone||""):"";$("worksSaturday").checked=!!(c&&c.worksSaturday);$("callBefore").checked=!!(c&&c.callBefore);$("note").value=c?(c.note||""):"";$("lat").value=a.lat&&a.lon?a.lat+", "+a.lon:a.lat||"";$("district").value=c?String(c.district):String(state.activeDistrict);$("extraAddresses").innerHTML=c?c.addresses.filter(x=>x.id!==a.id).map(extraAddressHTML).join(""):"";$("deleteBtn").hidden=!c;$("archiveClientBtn").hidden=!c;$("clientDialog").showModal()}
+function receivingFields(a){
+ const h=a.receiving||{};
+ return '<details class="field full" data-hours style="grid-column:1/-1"><summary>Время приёма · '+esc(hoursText(a))+'</summary><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px 0">'+
+ ["От","До","Обед с","Обед до","Разгрузка, мин"].map((name,i)=>'<label class="field">'+name+'<input style="min-width:0;width:100%" type="'+(i===4?'number" min="0" max="480" placeholder="10':'time')+'" value="'+esc(String(h[i]??""))+'"></label>').join("")+'</div></details>';
+}
+function hoursText(a){
+ const [from,to,lunch,end,minutes]=Array.isArray(a.receiving)?a.receiving:[];
+ return (from&&to?from+"–"+to:to?"до "+to:from?"с "+from:"без ограничений")+(lunch?" · обед "+lunch+"–"+end:"")+(minutes!==""&&minutes!=null?" · "+minutes+" мин":"");
+}
+function readHours(row){
+ const values=Array.from(row.querySelectorAll("[data-hours] input"),input=>input.value);
+ const [from,to,start,end]=values;
+ if((from&&to&&from>=to)||!!start!==!!end||(start&&(start>=end||start<from||(to&&end>to)))){
+   row.querySelector("details").open=true;
+   toast("Проверьте начало и конец приёма и обеда в пределах дня.");
+   return null;
+ }
+ return values;
+}
+function extraAddressHTML(a={}){return '<div class="extra-address" data-extra-address data-address-id="'+esc(a.id||"")+'"><label class="field">Название<input data-addr-label maxlength="60" value="'+esc(a.label||"")+'" placeholder="Сервис"></label><label class="field">Адрес<input data-addr-value maxlength="220" value="'+esc(a.address||"")+'" placeholder="Улица, дом"></label><label class="field full">Координаты DD (широта, долгота)<input data-addr-coords value="'+esc(a.lat&&a.lon?a.lat+", "+a.lon:a.lat||"")+'" inputmode="decimal" placeholder="55.000000, 40.000000"></label>'+receivingFields(a)+'<button class="mini-btn delete-address" type="button" data-remove-extra>Удалить адрес</button></div>'}
+function openForm(c){if(!state.districts.length){$("addDistrictHomeBtn").click();toast("Сначала добавьте район для клиента.");return}$("clientForm").reset();$("id").value=c?c.id:"";$("dialogTitle").textContent=c?"Карточка клиента":"Новый клиент";$("name").value=c?c.name:"";const a=c?addressFor(c,c.defaultAddressId):{label:"Основной",address:"",lat:"",lon:""};$("addressLabel").value=a.label||"Основной";$("address").value=a.address||"";$("phone").value=c?(c.phone||""):"";$("worksSaturday").checked=!!(c&&c.worksSaturday);$("callBefore").checked=!!(c&&c.callBefore);$("note").value=c?(c.note||""):"";$("lat").value=a.lat&&a.lon?a.lat+", "+a.lon:a.lat||"";$("district").value=c?String(c.district):String(state.activeDistrict);$("primaryHours").innerHTML=receivingFields(a);$("extraAddresses").innerHTML=c?c.addresses.filter(x=>x.id!==a.id).map(extraAddressHTML).join(""):"";$("deleteBtn").hidden=!c;$("archiveClientBtn").hidden=!c;$("clientDialog").showModal()}
 $("addBtn").addEventListener("click",()=>openForm());$("addAddressBtn").addEventListener("click",()=>$("extraAddresses").insertAdjacentHTML("beforeend",extraAddressHTML()));$("extraAddresses").addEventListener("click",e=>{if(e.target.closest("[data-remove-extra]"))e.target.closest("[data-extra-address]").remove()});
-$("clientForm").addEventListener("submit",e=>{e.preventDefault();let lat=$("lat").value.trim(),lon="";const point=parseCoords(lat);if(point){lat=point.lat;lon=point.lon}else if(!lat){const point=addressCoords($("address").value);if(point){lat=point.lat;lon=point.lon}}const old=client($("id").value),oldMain=old?addressFor(old,old.defaultAddressId):null;const addresses=[{id:oldMain?oldMain.id:uid("a"),label:$("addressLabel").value.trim()||"Основной",address:$("address").value.trim(),lat,lon}];document.querySelectorAll("[data-extra-address]").forEach(row=>{let coordinates=row.querySelector("[data-addr-coords]").value.trim(),al="",ao="",address=row.querySelector("[data-addr-value]").value.trim();const pair=parseCoords(coordinates);if(pair){al=pair.lat;ao=pair.lon}else if(!coordinates){const p=addressCoords(address);if(p){al=p.lat;ao=p.lon}}else al=coordinates;if(address)addresses.push({id:row.dataset.addressId||uid("a"),label:row.querySelector("[data-addr-label]").value.trim()||"Дополнительный",address,lat:al,lon:ao})});const data={id:$("id").value||uid("c"),name:$("name").value.trim(),address:addresses[0].address,addresses,defaultAddressId:addresses.some(x=>x.id===old?.defaultAddressId)?old.defaultAddressId:addresses[0].id,phone:$("phone").value.trim(),worksSaturday:$("worksSaturday").checked,callBefore:$("callBefore").checked,note:$("note").value.trim(),lat:addresses[0].lat,lon:addresses[0].lon,district:Number($("district").value)};if(old)Object.assign(old,data);else state.clients.push(data);state.activeDistrict=data.district;$("clientDialog").close();render();toast(old?"Карточка обновлена.":"Клиент добавлен.")});
+$("clientForm").addEventListener("submit",e=>{e.preventDefault();let lat=$("lat").value.trim(),lon="";const point=parseCoords(lat);if(point){lat=point.lat;lon=point.lon}else if(!lat){const point=addressCoords($("address").value);if(point){lat=point.lat;lon=point.lon}}const old=client($("id").value),oldMain=old?addressFor(old,old.defaultAddressId):null;const mainHours=readHours($("primaryHours"));
+if(!mainHours)return;
+for(const el of document.querySelectorAll("[data-extra-address]"))if(!readHours(el))return;
+const addresses=[{receiving:mainHours,id:oldMain?oldMain.id:uid("a"),label:$("addressLabel").value.trim()||"Основной",address:$("address").value.trim(),lat,lon}];document.querySelectorAll("[data-extra-address]").forEach(row=>{let coordinates=row.querySelector("[data-addr-coords]").value.trim(),al="",ao="",address=row.querySelector("[data-addr-value]").value.trim();const pair=parseCoords(coordinates);if(pair){al=pair.lat;ao=pair.lon}else if(!coordinates){const p=addressCoords(address);if(p){al=p.lat;ao=p.lon}}else al=coordinates;if(address)addresses.push({receiving:readHours(row),id:row.dataset.addressId||uid("a"),label:row.querySelector("[data-addr-label]").value.trim()||"Дополнительный",address,lat:al,lon:ao})});const data={id:$("id").value||uid("c"),name:$("name").value.trim(),address:addresses[0].address,addresses,defaultAddressId:addresses.some(x=>x.id===old?.defaultAddressId)?old.defaultAddressId:addresses[0].id,phone:$("phone").value.trim(),worksSaturday:$("worksSaturday").checked,callBefore:$("callBefore").checked,note:$("note").value.trim(),lat:addresses[0].lat,lon:addresses[0].lon,district:Number($("district").value)};if(old)Object.assign(old,data);else state.clients.push(data);state.activeDistrict=data.district;$("clientDialog").close();render();toast(old?"Карточка обновлена.":"Клиент добавлен.")});
 $("deleteBtn").addEventListener("click",()=>{const c=client($("id").value);if(!c||!confirm("Удалить клиента «"+c.name+"» и убрать его из маршрутов?"))return;state.clients=state.clients.filter(x=>x.id!==c.id);Object.keys(state.plans).forEach(k=>state.plans[k]=state.plans[k].filter(x=>x.id!==c.id));Object.keys(state.activeStops).forEach(k=>{if(state.activeStops[k]===c.id)delete state.activeStops[k]});$("clientDialog").close();render();toast("Клиент удалён.")});
 function launchRouteWith(app) {
     const rows = pendingStops().slice(0,19);

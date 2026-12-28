@@ -109,7 +109,7 @@ body{zoom:var(--ui-scale,1)}.voice-btn{border:1px solid #dfe4ea;background:#fff;
 <aside class="panel">
   <div class="panelhead"><div><div class="kicker">Очередь доставок</div><h2 id="routeTitle">На сегодня</h2></div><div class="bubble" id="routeCount">0</div></div>
   <div class="track"><div class="fill" id="fill"></div></div><div class="progress"><span id="doneCount">0 выполнено</span><span id="totalCount">0 точек</span></div>
-  <div class="route-list" id="routeList"></div>
+  <button type="button" class="mini-btn" id="suggestOrder">Рассчитать порядок по времени</button><div class="route-list" id="routeList"></div>
   <div class="route-actions"><a class="btn btn-lime" href="#" id="openRoute">Начать маршрут</a><button class="btn btn-soft next-stop-btn" id="nextStop" disabled>Доставлено — к следующей</button><button class="btn btn-soft skip-stop-btn" id="skipStop" disabled>Пропустить точку</button><button class="btn btn-soft" id="baseRoute" hidden>Построить маршрут на базу</button></div>
   <a class="web" href="https://yandex.ru/maps/" id="webRoute" target="courierRouteMap">Открыть Яндекс Карты в браузере</a>
   <div class="hint"><b>До 19 адресов за один участок</b> плюс текущее местоположение. Для большего числа доставок Карты откроются частями. Порядок точек можно оптимизировать в Картах.</div>
@@ -173,7 +173,7 @@ body{zoom:var(--ui-scale,1)}.voice-btn{border:1px solid #dfe4ea;background:#fff;
     <div class="field full"><label for="address">Основной адрес</label><input id="address" maxlength="220" placeholder="Улица, дом, корпус"></div>
     <div class="field full"><label for="phone">Телефон</label><input id="phone" inputmode="tel" maxlength="40" placeholder="Телефон клиента"></div>
     <div class="field full client-flags"><label class="flag-choice"><input id="worksSaturday" type="checkbox"> Работает в выходной</label><label class="flag-choice"><input id="callBefore" type="checkbox"> Звонить перед выездом</label></div>
-    <div class="field full"><div class="address-editor-head"><b>Дополнительные адреса</b><button type="button" class="mini-btn" id="addAddressBtn">＋ Добавить адрес</button></div><div id="extraAddresses"></div></div>
+    <div id="primaryHours" class="full" style="grid-column:1/-1"></div><div class="field full"><div class="address-editor-head"><b>Дополнительные адреса</b><button type="button" class="mini-btn" id="addAddressBtn">＋ Добавить адрес</button></div><div id="extraAddresses"></div></div>
     <div class="field full"><label for="note">Подъезд и комментарий</label><textarea id="note" maxlength="400" placeholder="Подъезд, этаж, домофон"></textarea></div>
     <div class="field full"><label for="lat">Координаты DD (широта, долгота)</label><input id="lat" inputmode="decimal" placeholder="55.000000, 40.000000"></div>
     <div class="field full"><label for="district">Район</label><select id="district"></select></div>
